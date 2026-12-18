@@ -38,8 +38,6 @@
     </instrumentation>
 
     <application
-        android:allowBackup="true"
-        android:fullBackupContent="true"
         android:icon="@drawable/icon"
         android:banner="@mipmap/icon_banner_v2"
         android:label="@string/app_name"
@@ -52,6 +50,9 @@
             android:name="android.test.runner"
             android:required="false" />
 
+
+        <!-- Local Robolectric Compose host; never part of the application manifest. -->
+        <activity android:name="androidx.activity.ComponentActivity" android:exported="false" />
 
         <activity
             android:name="nl.giejay.android.tv.immich.MainActivity"

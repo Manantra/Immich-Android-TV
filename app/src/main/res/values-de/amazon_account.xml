@@ -1,0 +1,4 @@
+<resources>
+    <string name="amazon_sign_out_confirmation">Gespeicherte Immich-Serveradresse und API-Schlüssel von diesem Gerät entfernen? Dein Server und deine Fotos bleiben unverändert.</string>
+    <string name="amazon_sign_out_failed">Die gespeicherten Zugangsdaten konnten nicht entfernt werden. Bitte versuche es erneut.</string>
+</resources>

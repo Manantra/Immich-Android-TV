@@ -1,0 +1,150 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.squareup.okhttp3",
+    "module": "mockwebserver",
+    "version": "4.12.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "7.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.1"
+          }
+        },
+        {
+          "group": "junit",
+          "module": "junit",
+          "version": {
+            "requires": "4.13.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib-jdk8",
+          "version": {
+            "requires": "1.8.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "mockwebserver-4.12.1.jar",
+          "url": "mockwebserver-4.12.1.jar",
+          "size": 74739,
+          "sha512": "d38f3b0939b97943d73835fca370a8951074494cc21b49510ded08845e22a70571621daa7cf30d9001178ff965ebd60b4c6103264906c5cc3f8b6e7f90b11e7c",
+          "sha256": "ad26cc94e3e7497244199acefd461fcee439d834481dc6c3547a468d0e60b27e",
+          "sha1": "efeabb35841a28661fee14db1a5a29db6171df24",
+          "md5": "d36d2bbde6bfdfad777be700cdc21789"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.1"
+          }
+        },
+        {
+          "group": "junit",
+          "module": "junit",
+          "version": {
+            "requires": "4.13.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib-jdk8",
+          "version": {
+            "requires": "1.8.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "mockwebserver-4.12.1.jar",
+          "url": "mockwebserver-4.12.1.jar",
+          "size": 74739,
+          "sha512": "d38f3b0939b97943d73835fca370a8951074494cc21b49510ded08845e22a70571621daa7cf30d9001178ff965ebd60b4c6103264906c5cc3f8b6e7f90b11e7c",
+          "sha256": "ad26cc94e3e7497244199acefd461fcee439d834481dc6c3547a468d0e60b27e",
+          "sha1": "efeabb35841a28661fee14db1a5a29db6171df24",
+          "md5": "d36d2bbde6bfdfad777be700cdc21789"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "mockwebserver-4.12.1-javadoc.jar",
+          "url": "mockwebserver-4.12.1-javadoc.jar",
+          "size": 261,
+          "sha512": "728073b536f4418690a8b1202ce86d03292bff821ebe45c786a32af61e9c48ba7fc81e015dadeddfc07e8a36f2953d3f275714f9b03041a679ac2ed7d0dd49a2",
+          "sha256": "0870f721a0af078c04591a91c3935619c8b79f8d7e21102870a11e7f43848d87",
+          "sha1": "a0475b426fe62550d2025107ae3c9d0f71a69536",
+          "md5": "e7a6caddae4abb524b9364295f59f826"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "mockwebserver-4.12.1-sources.jar",
+          "url": "mockwebserver-4.12.1-sources.jar",
+          "size": 24945,
+          "sha512": "44e088f732ff892940df52dce86706e08969b7870e8227859748e8d207271de84b9442e3fec7967b4799d3c5638c1c9c4d6a3b03f2be4508147dc3184852a741",
+          "sha256": "474cb463b1d49b1011368fbc81cc7e367596e1a592b9e8206d2fdfa55d8da2ba",
+          "sha1": "3ffee7e26498b1d9822b9c8eccb2044992680d5d",
+          "md5": "72d5b7733a47c8299599a3481e87054d"
+        }
+      ]
+    }
+  ]
+}

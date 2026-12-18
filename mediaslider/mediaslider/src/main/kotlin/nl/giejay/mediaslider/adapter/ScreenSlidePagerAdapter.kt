@@ -11,8 +11,12 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.viewpager.widget.PagerAdapter
 import com.bumptech.glide.Glide
+import com.bumptech.glide.RequestBuilder
+import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
 import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
 import com.zeuskartik.mediaslider.R
 import nl.giejay.mediaslider.player.AmlogicSafeRenderersFactory
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
@@ -23,18 +27,25 @@ import nl.giejay.mediaslider.view.ExoPlayerListener
 import nl.giejay.mediaslider.view.ExoPlayerView
 import nl.giejay.mediaslider.view.TouchImageView
 import timber.log.Timber
+import nl.giejay.mediaslider.plugin.CONSTRAINED_TV_PLAYBACK
+import androidx.media3.common.PlaybackException
 
 
 class ScreenSlidePagerAdapter(private val context: Context,
                               private var items: List<SliderItemViewHolder>,
                               private val config: MediaSliderConfiguration,
                               private val currentIndex: () -> Int,
-                              private val exoPlayerListener: ExoPlayerListener) : PagerAdapter() {
+                              private val exoPlayerListener: ExoPlayerListener,
+                              private val onPlayerReleased: (androidx.media3.exoplayer.ExoPlayer?) -> Unit = {},
+                              private val onPageCreated: () -> Unit = {}) : PagerAdapter() {
+    private val activePages = mutableSetOf<View>()
+    private var closed = false
     private var imageView: TouchImageView? = null
     private val progressBars: MutableMap<Int, ProgressBar> = HashMap()
     private val failedPositions = mutableSetOf<String>()
 
     fun setItems(items: List<SliderItemViewHolder>) {
+        if (closed) return
         this.items = items
         notifyDataSetChanged()
     }
@@ -68,71 +79,147 @@ class ScreenSlidePagerAdapter(private val context: Context,
         } else if (model.type == SliderItemType.VIDEO) {
             // Use texture view for vertical videos OR if this position previously failed with SurfaceView
             val useTextureView = model.mainItem.orientation != 1 || failedPositions.contains(model.url)
-            view = ExoPlayerView(context, if (useTextureView) R.layout.video_item_texture_view else R.layout.video_item)
-            view.setupPlayer(config, AmlogicSafeRenderersFactory(context), exoPlayerListener) { player, error ->
-                val shouldRetry = !useTextureView && !failedPositions.contains(model.url)
-                Timber.e(error,
-                    "Player error at position $position for url ${model.url}. Already failed: ${failedPositions.contains(model.url)}." +
-                            "Should retry: $shouldRetry. " +
-                            "Current index: ${currentIndex()}. " +
-                            "Did use texture view: ${useTextureView}. Error: ${error.message}")
-
-                if (shouldRetry) {
-                    model.url?.let { failedPositions.add(it) }
-                    Timber.w("MediaCodec error at position $position, retrying with TextureView")
-                    // Release the current player to avoid memory leaks
-                    player.release()
-                    // Trigger recreation of this item
-                    notifyDataSetChanged()
-                    true
-                } else {
-                    Toast.makeText(context, "Cannot play video: ${error.message}", Toast.LENGTH_LONG).show()
-                    false
-                }
-            }
+            val videoView = ExoPlayerView(context, if (useTextureView) R.layout.video_item_texture_view else R.layout.video_item)
+            view = videoView
+            if (!CONSTRAINED_TV_PLAYBACK) initializeVideo(videoView, position, model, useTextureView)
         }
         view?.tag = "view$position"
+        view?.setTag(R.id.slider_page_model, model)
         container.addView(view)
-        return view!!
+        activePages.add(view!!)
+        if (CONSTRAINED_TV_PLAYBACK) onPageCreated()
+        return view
     }
 
-    private fun loadImageIntoView(imageRootLayout: View,
-                                  imageViewResource: Int,
-                                  position: Int,
-                                  model: SliderItem) {
+    /** Ignore views from a superseded list even if their positional tag still matches. */
+    fun ownsPage(view: View, position: Int, model: SliderItemViewHolder): Boolean =
+        !closed && view in activePages && items.getOrNull(position) === model &&
+            view.getTag(R.id.slider_page_model) === model
+
+    /** Only the selected video page may own a player in the constrained distribution. */
+    fun activateVideo(view: ExoPlayerView, position: Int): Boolean {
+        if (closed || view !in activePages || position != currentIndex()) return false
+        if (CONSTRAINED_TV_PLAYBACK) releaseInactivePlayers(view)
+        if (view.isReady()) return true
+        val model = items.getOrNull(position) ?: return false
+        if (model.type != SliderItemType.VIDEO) return false
+        val texture = model.mainItem.orientation != 1 || failedPositions.contains(model.url)
+        initializeVideo(view, position, model, texture)
+        return view.isReady()
+    }
+
+    fun releaseInactivePlayers(keep: ExoPlayerView? = null) {
+        if (!CONSTRAINED_TV_PLAYBACK) return
+        activePages.filterIsInstance<ExoPlayerView>().filter { it !== keep && it.isReady() }.forEach { view ->
+            cleanupStep { onPlayerReleased(view.getPlayer()) }
+            cleanupStep { view.releasePlayer() }
+        }
+    }
+
+    private fun initializeVideo(videoView: ExoPlayerView, position: Int, model: SliderItemViewHolder, useTextureView: Boolean) {
+        videoView.setupPlayer(config, AmlogicSafeRenderersFactory(context), exoPlayerListener) { _, error ->
+            if (closed || videoView !in activePages || (CONSTRAINED_TV_PLAYBACK && position != currentIndex())) return@setupPlayer true
+            val codecFailure = error is PlaybackException && error.errorCode in setOf(
+                PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+                PlaybackException.ERROR_CODE_DECODING_FAILED,
+                PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+                PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+            )
+            val shouldRetry = (!CONSTRAINED_TV_PLAYBACK || codecFailure) &&
+                !useTextureView && model.url != null && !failedPositions.contains(model.url)
+            if (shouldRetry) {
+                model.url?.let { failedPositions.add(it) }
+                onPlayerReleased(videoView.getPlayer())
+                videoView.releasePlayer()
+                notifyDataSetChanged()
+                true
+            } else {
+                if (!CONSTRAINED_TV_PLAYBACK) Toast.makeText(context, "Cannot play video", Toast.LENGTH_LONG).show()
+                false
+            }
+        }
+    }
+
+    private fun loadImageIntoView(
+        imageRootLayout: View,
+        imageViewResource: Int,
+        position: Int,
+        model: SliderItem,
+    ) {
         imageView = imageRootLayout.findViewById(imageViewResource)
         val progressBar = imageRootLayout.findViewById<ProgressBar>(R.id.mProgressBar)
         if (progressBar != null) {
             progressBars[position] = progressBar
         }
+        val transformation = config.image.glideTransformation.transform(context, config)
+        val hasPreviewFallback = !config.image.isOnlyUseThumbnails && !model.thumbnailUrl.isNullOrBlank()
+        val primaryUrl = if (config.image.isOnlyUseThumbnails) model.thumbnailUrl else model.url
+
         var glideLoader = Glide.with(context)
-            .load(if (config.isOnlyUseThumbnails) model.thumbnailUrl else model.url)
-            .transform(config.glideTransformation.transform(context, config))
-            .listener(object : RequestListener<Drawable> {
-                override fun onLoadFailed(e: GlideException?,
-                                          model: Any?,
-                                          target: com.bumptech.glide.request.target.Target<Drawable>,
-                                          isFirstResource: Boolean): Boolean {
-                    Timber.e(e, "Could not fetch image: %s", model)
-                    hideProgressBar(position)
-                    return false
-                }
-
-                override fun onResourceReady(resource: Drawable,
-                                             model: Any,
-                                             target: com.bumptech.glide.request.target.Target<Drawable>,
-                                             dataSource: com.bumptech.glide.load.DataSource,
-                                             isFirstResource: Boolean): Boolean {
-                    hideProgressBar(position)
-                    return false
-                }
-
-            })
-        if (!config.isOnlyUseThumbnails) {
-            glideLoader = glideLoader.thumbnail(Glide.with(context)
-                .load(model.thumbnailUrl))
+            .load(primaryUrl)
+            .transform(transformation)
+            .listener(
+                createImageListener(
+                    position = position,
+                    hideOnFailure = !hasPreviewFallback,
+                    errorMessage = "Could not fetch image: %s",
+                ),
+            )
+        if (hasPreviewFallback) {
+            glideLoader = glideLoader
+                .thumbnail(createPreviewRequest(model.thumbnailUrl, transformation))
+                .error(
+                    createPreviewRequest(model.thumbnailUrl, transformation).listener(
+                        createImageListener(
+                            position = position,
+                            hideOnFailure = true,
+                            errorMessage = "Could not fetch fallback preview: %s",
+                        ),
+                    ),
+                )
         }
         glideLoader.into(imageView!!)
+    }
+
+    private fun createPreviewRequest(
+        thumbnailUrl: String?,
+        transformation: BitmapTransformation,
+    ): RequestBuilder<Drawable> =
+        Glide.with(context)
+            .load(thumbnailUrl)
+            .transform(transformation)
+
+    private fun createImageListener(
+        position: Int,
+        hideOnFailure: Boolean,
+        errorMessage: String,
+    ): RequestListener<Drawable> = object : RequestListener<Drawable> {
+        override fun onLoadFailed(
+            e: GlideException?,
+            model: Any?,
+            target: Target<Drawable>,
+            isFirstResource: Boolean,
+        ): Boolean {
+            // The Glide exception and model can contain a private media URL.
+            if (CONSTRAINED_TV_PLAYBACK) {
+                Timber.w("Image request failed on page %d", position)
+            } else {
+                Timber.e(e, errorMessage, model)
+            }
+            if (hideOnFailure) hideProgressBar(position)
+            return false
+        }
+
+        override fun onResourceReady(
+            resource: Drawable,
+            model: Any,
+            target: Target<Drawable>,
+            dataSource: DataSource,
+            isFirstResource: Boolean,
+        ): Boolean {
+            hideProgressBar(position)
+            return false
+        }
     }
 
     override fun getCount(): Int {
@@ -145,14 +232,41 @@ class ScreenSlidePagerAdapter(private val context: Context,
 
     override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
         val view = `object` as View
+        releasePage(view)
+        container.removeView(view)
+    }
+
+    fun releaseAllPages() {
+        if (closed) return
+        closed = true
+        activePages.toList().forEach { page -> cleanupStep { releasePage(page) } }
+        progressBars.clear()
+        failedPositions.clear()
+        imageView = null
+        items = emptyList()
+    }
+
+    private fun cleanupStep(action: () -> Unit) {
+        try {
+            action()
+        } catch (_: Exception) {
+            Timber.w("Pager cleanup step failed")
+        }
+    }
+
+    private fun releasePage(view: View) {
+        if (!activePages.remove(view)) return
         if (view is ExoPlayerView) {
-            view.releasePlayer()
+            cleanupStep { onPlayerReleased(view.getPlayer()) }
+            cleanupStep { view.releasePlayer() }
         } else {
-            val imageView = view.findViewById<View>(R.id.mBigImage)
-            if (imageView != null) {
-                Glide.with(context).clear(imageView)
+            for (id in intArrayOf(R.id.mBigImage, R.id.left_image, R.id.right_image)) {
+                view.findViewById<TouchImageView>(id)?.let { image ->
+                    cleanupStep { image.animate().cancel() }
+                    cleanupStep { Glide.with(context.applicationContext).clear(image) }
+                    cleanupStep { image.setImageDrawable(null) }
+                }
             }
         }
-        container.removeView(view)
     }
 }

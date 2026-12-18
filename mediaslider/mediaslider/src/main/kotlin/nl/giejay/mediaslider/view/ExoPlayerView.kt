@@ -16,8 +16,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.bumptech.glide.Glide
 import com.zeuskartik.mediaslider.R
-import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
+import androidx.media3.exoplayer.RenderersFactory
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import timber.log.Timber
+import nl.giejay.mediaslider.plugin.CONSTRAINED_TV_PLAYBACK
 
 /**
  * Fullscreen video surface + ExoPlayer. Transport controls live in [MediaSliderView]'s
@@ -31,6 +33,7 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
     private val posterView: ImageView
     private val loadingView: ProgressBar
     private var player: ExoPlayer? = null
+    private var playerListener: Player.Listener? = null
     private var awaitingFirstFrame = false
 
     init {
@@ -43,19 +46,22 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
     @OptIn(UnstableApi::class)
     fun setupPlayer(
         config: MediaSliderConfiguration,
-        renderersFactory: NextRenderersFactory,
+        renderersFactory: RenderersFactory,
         listener: ExoPlayerListener,
         onPlayerError: (ExoPlayer, Exception) -> Boolean
     ) {
-        player = ExoPlayer.Builder(context)
+        if (player != null) releasePlayer()
+        val created = ExoPlayer.Builder(context)
             .setRenderersFactory(renderersFactory)
             .setLoadControl(createLoadControl(config))
             .build()
-        playerView.player = player
-        if (!config.isVideoSoundEnable) player?.volume = 0f
+        player = created
+        playerView.player = created
+        if (!config.playback.isVideoSoundEnable) player?.volume = 0f
 
-        player?.addListener(object : Player.Listener {
+        val callback = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (player !== created) return
                 // Spinner + poster only for the initial first-frame wait. Mid-stream
                 // BUFFERING (seek/rebuffer) would otherwise flash the spinner constantly
                 // during hold-scrub; PlayerView already has show_buffering="never".
@@ -70,21 +76,26 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (player !== created) return
                 listener.onIsPlayingChanged(isPlaying)
             }
 
             override fun onRenderedFirstFrame() {
+                if (player !== created) return
                 awaitingFirstFrame = false
                 hidePosterOverlay()
             }
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                if (player !== created) return
                 // if not handled, let listener handle it
-                if (!onPlayerError(player!!, error)) {
+                if (!onPlayerError(created, error)) {
                     listener.onPlayerError(error)
                 }
             }
-        })
+        }
+        playerListener = callback
+        created.addListener(callback)
     }
 
     /**
@@ -105,10 +116,13 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
     }
 
     fun clearPoster() {
-        Glide.with(posterView).clear(posterView)
-        posterView.setImageDrawable(null)
-        hidePosterOverlay()
-        awaitingFirstFrame = false
+        try {
+            Glide.with(context.applicationContext).clear(posterView)
+        } finally {
+            posterView.setImageDrawable(null)
+            hidePosterOverlay()
+            awaitingFirstFrame = false
+        }
     }
 
     private fun showPosterOverlay() {
@@ -125,9 +139,24 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
     }
 
     fun releasePlayer() {
-        clearPoster()
-        player?.release()
+        val released = player
+        val callback = playerListener
         player = null
+        playerListener = null
+        if (released != null && callback != null) {
+            cleanupStep { released.removeListener(callback) }
+        }
+        cleanupStep { playerView.player = null }
+        cleanupStep { clearPoster() }
+        cleanupStep { released?.release() }
+    }
+
+    private fun cleanupStep(action: () -> Unit) {
+        try {
+            action()
+        } catch (_: Exception) {
+            Timber.w("Video cleanup step failed")
+        }
     }
 
     fun getPlayerView(): PlayerView {
@@ -145,7 +174,11 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
     @OptIn(UnstableApi::class)
     private fun createLoadControl(config: MediaSliderConfiguration): DefaultLoadControl {
         val builder = DefaultLoadControl.Builder()
-        if (config.useLargeVideoBuffer) {
+        if (CONSTRAINED_TV_PLAYBACK) {
+            builder.setBufferDurationsMs(10_000, 30_000, 2_000, 2_000)
+                .setTargetBufferBytes(32 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(false)
+        } else if (config.playback.useLargeVideoBuffer) {
             builder
                 .setBufferDurationsMs(
                     MIN_BUFFER_MS,

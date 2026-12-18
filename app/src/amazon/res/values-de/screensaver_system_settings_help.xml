@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amazon_screensaver_system_settings_help">Öffne die Geräteeinstellungen und suche nach Bildschirmschoner oder Ambient-Modus. Wähle Immich aus, sofern dein Gerät Bildschirmschoner anderer Anbieter unterstützt. Ist die Option nicht verfügbar, nutze die Vorschau in der App. Die Verfügbarkeit hängt vom Gerät und Betriebssystem ab.</string>
+</resources>

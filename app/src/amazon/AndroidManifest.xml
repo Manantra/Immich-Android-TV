@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Owner-approved local network candidate; not authorized for distribution. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="replace" />
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+    <!-- Fire TV selection is handled by the Appstore device catalogue, not a Google TV feature. -->
+    <uses-feature android:name="android.software.leanback"
+        android:required="false" tools:replace="android:required" />
+    <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+    <!-- Amazon does not expose Android TV preview channels. -->
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" tools:node="remove" />
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" tools:node="remove" />
+    <application
+        android:usesCleartextTraffic="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        tools:replace="android:allowBackup,android:fullBackupContent,android:usesCleartextTraffic">
+        <receiver android:name="nl.giejay.android.tv.immich.homescreenchannels.HomeScreenChannelReceiver"
+            tools:node="remove" />
+        <meta-data android:name="com.google.android.gms.cast.tv.RECEIVER_OPTIONS_PROVIDER_CLASS_NAME"
+            tools:node="remove" />
+    </application>
+</manifest>

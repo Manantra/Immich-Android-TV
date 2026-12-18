@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amazon_screensaver_system_settings_help">Open your device settings and look for Screen saver or Ambient mode. Select Immich if your device supports third-party screen savers. If it is not available, use the in-app screen saver preview. Availability depends on your device and operating system.</string>
+</resources>

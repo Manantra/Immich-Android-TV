@@ -4,36 +4,31 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
+import nl.giejay.android.tv.immich.BuildConfig
+import nl.giejay.android.tv.immich.api.ImmichHttpsPolicy
+import nl.giejay.android.tv.immich.security.AmazonCredentialStore
+import nl.giejay.android.tv.immich.security.AmazonRecoveryStatus
+import nl.giejay.android.tv.immich.security.AmazonSessionGuard
 import nl.giejay.android.tv.immich.security.ApiKeyCipher
-import nl.giejay.android.tv.immich.slider.FavoriteButtonControllerPlugin
 import nl.giejay.android.tv.immich.slider.FavoriteService
-import nl.giejay.mediaslider.adapter.AlignOption
-import nl.giejay.mediaslider.adapter.MetaDataClock
-import nl.giejay.mediaslider.adapter.MetaDataItem
-import nl.giejay.mediaslider.adapter.MetaDataMediaCount
-import nl.giejay.mediaslider.adapter.MetaDataSliderItem
-import nl.giejay.mediaslider.model.MetaDataType
-import nl.giejay.mediaslider.plugin.DateOverlayViewPlugin
-import nl.giejay.mediaslider.plugin.ExternalPlayerButtonControllerPlugin
+import nl.giejay.mediaslider.overlay.OverlayLayout
 import nl.giejay.mediaslider.plugin.MediaRemoteControlsKeyEventPlugin
-import nl.giejay.mediaslider.plugin.MetadataViewPlugin
+import nl.giejay.mediaslider.plugin.OverlayViewPlugin
 import nl.giejay.mediaslider.plugin.SliderControllerPlugin
 import nl.giejay.mediaslider.plugin.SliderKeyEventPlugin
 import nl.giejay.mediaslider.plugin.SliderViewPlugin
-import nl.giejay.mediaslider.util.MetaDataConverter
-import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlin.reflect.KClass
 
 enum class MetaDataScreen {
-    SCREENSAVER, VIEWER
+    SCREENSAVER,
+    VIEWER,
 }
 
-/** Default Immich slider plugins with a shared [MetadataViewPlugin] instance. */
+/** Default Immich slider plugins with a shared [OverlayViewPlugin] instance. */
 data class EnabledSliderPlugins(
     val controllerPlugins: List<SliderControllerPlugin>,
-    val viewPlugins: List<SliderViewPlugin<*>>,
-    val keyEventPlugins: List<SliderKeyEventPlugin>
+    val viewPlugins: List<SliderViewPlugin>,
+    val keyEventPlugins: List<SliderKeyEventPlugin>,
 )
 
 object PreferenceManager {
@@ -43,15 +38,24 @@ object PreferenceManager {
     // stores the typed values, not the internal PrefTypes (String, Int)
     private val liveContext: MutableMap<String, Any?> = mutableMapOf()
 
-    fun <T : Any> subclasses(clazz: KClass<T>): List<KClass<out T>> {
-        return clazz.sealedSubclasses.flatMap { subclasses(it) + it }
-    }
+    @Volatile internal var amazonRecoveryStatus = AmazonRecoveryStatus.NONE
+        private set
+
+    fun isInitialized(): Boolean = ::sharedPreference.isInitialized
+
+    fun <T : Any> subclasses(clazz: KClass<T>): List<KClass<out T>> =
+        clazz.sealedSubclasses.flatMap { subclasses(it) + it }
 
     fun init(context: Context) {
         sharedPreference = PreferenceManager.getDefaultSharedPreferences(context)
         liveSharedPreferences = LiveSharedPreferences(sharedPreference)
+        if (BuildConfig.AMAZON_BUILD) {
+            amazonRecoveryStatus = amazonCredentials().recoverAtStartup()
+            return
+        }
         migrateApiKeyIfNeeded()
         subclasses(Pref::class).filter { it.objectInstance != null }.forEach { pref ->
+            @Suppress("UNCHECKED_CAST")
             val prefInstance = pref.objectInstance!! as Pref<Any, *, *>
             liveSharedPreferences.subscribeTyped(prefInstance) { typeValue ->
                 liveContext[prefInstance.key()] = typeValue
@@ -59,8 +63,6 @@ object PreferenceManager {
         }
     }
 
-    // one-time, before the subscription loop below reads it: re-save a legacy-plaintext or
-    // previously-unencryptable API key now that ApiKeyCipher can (re)try encrypting it
     private fun migrateApiKeyIfNeeded() {
         val raw = sharedPreference.getString(API_KEY.key(), "") ?: return
         if (raw.isNotEmpty() && !ApiKeyCipher.isEncrypted(raw)) {
@@ -69,15 +71,18 @@ object PreferenceManager {
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun <T> get(key: Pref<T, *, *>): T {
-        return liveContext[key.key()] as T ?: key.getValue(sharedPreference)
-    }
+    fun <T> get(key: Pref<T, *, *>): T =
+        if (BuildConfig.AMAZON_BUILD) key.getValue(sharedPreference)
+        else liveContext[key.key()] as T ?: key.getValue(sharedPreference)
 
     val hostName: String
-        get() = get(HOST_NAME).replace("\\s".toRegex(), "").removeSuffix("/")
+        get() = if (BuildConfig.AMAZON_BUILD) get(HOST_NAME) else normalizeHostName(get(HOST_NAME))
 
     fun <T, PREFTYPE> save(key: Pref<T, *, PREFTYPE>, value: T) {
-        liveContext[key.key()] = value
+        require(!BuildConfig.AMAZON_BUILD || (key != API_KEY && key != HOST_NAME)) {
+            "Amazon credentials must be saved together"
+        }
+        if (!BuildConfig.AMAZON_BUILD) liveContext[key.key()] = value
         key.save(sharedPreference, value)
     }
 
@@ -89,17 +94,42 @@ object PreferenceManager {
         liveSharedPreferences.subscribeMultiple(keys, onChange)
     }
 
-    fun isLoggedId(): Boolean {
-        return isValid(get(HOST_NAME), get(API_KEY))
+    fun isLoggedId(): Boolean = isValid(get(HOST_NAME), get(API_KEY))
+
+    fun isValid(hostName: String?, apiKey: String?): Boolean =
+        if (BuildConfig.AMAZON_BUILD) hostName != null && apiKey != null &&
+            ImmichHttpsPolicy.validatedServer(hostName) != null && ImmichHttpsPolicy.validKey(apiKey)
+        else isValidHostCredentials(hostName, apiKey)
+
+    private fun amazonCredentials() = AmazonCredentialStore(
+        sharedPreference, HOST_NAME.key(), API_KEY.key(),
+        resetSelectionKeys = setOf(SCREENSAVER_ALBUMS.key(), SCREENSAVER_PEOPLE.key(),
+            EXCLUDE_ASSETS_IN_ALBUM.key(), CHANNEL_ALBUMS.key())
+    )
+
+    internal fun saveAmazonCredentials(server: String, key: String): Boolean =
+        amazonCredentials().save(server, key).also {
+            if (it) amazonRecoveryStatus = AmazonRecoveryStatus.NONE
+            nl.giejay.android.tv.immich.api.ApiClientFactory.cancelObsoleteCalls()
+        }
+
+    internal fun clearAmazonCredentials(): Boolean = amazonCredentials().clear().also {
+        if (it) amazonRecoveryStatus = AmazonRecoveryStatus.NONE
+        nl.giejay.android.tv.immich.api.ApiClientFactory.cancelObsoleteCalls()
     }
 
-    fun isValid(hostName: String?, apiKey: String?): Boolean {
-        return hostName?.isNotBlank() == true && apiKey?.isNotBlank() == true && hostName.toHttpUrlOrNull() != null
-    }
+    internal fun amazonSessionGuard(server: String, key: String): AmazonSessionGuard =
+        amazonCredentials().sessionGuard(server, key)
 
     fun removeApiSettings() {
-        save(HOST_NAME, "")
-        save(API_KEY, "")
+        if (BuildConfig.AMAZON_BUILD) {
+            check(nl.giejay.android.tv.immich.auth.AmazonAccountOrdering.epoch.invalidateAndClear {
+                clearAmazonCredentials()
+            }) { "Could not clear Amazon credentials" }
+        } else {
+            save(HOST_NAME, "")
+            save(API_KEY, "")
+        }
     }
 
     private fun removeStringSetItem(item: String, prefKey: StringSetPref) {
@@ -118,93 +148,35 @@ object PreferenceManager {
         }
     }
 
-    fun itemInStringSet(name: String?, prefKey: StringSetPref): Boolean {
-        return name?.let { get(prefKey).contains(it) } ?: false
-    }
+    fun itemInStringSet(name: String?, prefKey: StringSetPref): Boolean =
+        name?.let { get(prefKey).contains(it) } ?: false
 
-    fun getString(key: String, default: String): String {
-        return sharedPreference.getString(key, default)!!
-    }
+    fun getString(key: String, default: String): String =
+        sharedPreference.getString(key, default)!!
 
-    fun getViewMetaDataFromOldPrefs(): List<MetaDataItem> {
-        val metaData: MutableList<MetaDataItem> = mutableListOf()
-        if (get(SLIDER_SHOW_DESCRIPTION)) {
-            metaData.add(MetaDataSliderItem(MetaDataType.DESCRIPTION, AlignOption.RIGHT))
-//            metaData.add(MetaDataSliderItem(MetaDataType.ALBUM_NAME, AlignOption.RIGHT))
+    fun resolveOverlayLayout(screen: MetaDataScreen): OverlayLayout =
+        when (screen) {
+            MetaDataScreen.VIEWER -> get(SLIDER_OVERLAY_LAYOUT)
+            MetaDataScreen.SCREENSAVER -> if (get(SCREENSAVER_USES_SLIDER_OVERLAY)) {
+                get(SLIDER_OVERLAY_LAYOUT)
+            } else {
+                get(SCREENSAVER_OVERLAY_LAYOUT)
+            }
         }
-        if (get(SLIDER_SHOW_CITY)) {
-            metaData.add(MetaDataSliderItem(MetaDataType.CITY, AlignOption.RIGHT))
-            metaData.add(MetaDataSliderItem(MetaDataType.COUNTRY, AlignOption.RIGHT))
-        }
-        // todo add toggles
-
-        if (get(SLIDER_SHOW_DATE)) {
-            metaData.add(MetaDataSliderItem(MetaDataType.DATE, AlignOption.RIGHT))
-        }
-
-        if (get(SLIDER_SHOW_MEDIA_COUNT)) {
-            metaData.add(MetaDataMediaCount(AlignOption.RIGHT))
-        }
-        return metaData
-    }
-
-    fun getScreenSaverMetaDataFromOldPrefs(): List<MetaDataItem> {
-        val metaData: MutableList<MetaDataItem> = mutableListOf()
-        if (get(SCREENSAVER_SHOW_CLOCK)) {
-            metaData.add(MetaDataClock(AlignOption.RIGHT))
-        }
-        if (get(SCREENSAVER_SHOW_DESCRIPTION)) {
-            metaData.add(MetaDataSliderItem(MetaDataType.DESCRIPTION, AlignOption.RIGHT))
-            metaData.add(MetaDataSliderItem(MetaDataType.CITY, AlignOption.RIGHT))
-            metaData.add(MetaDataSliderItem(MetaDataType.COUNTRY, AlignOption.RIGHT))
-        }
-
-        if (get(SCREENSAVER_SHOW_ALBUM_NAME)) {
-            metaData.add(MetaDataSliderItem(MetaDataType.ALBUM_NAME, AlignOption.RIGHT))
-        }
-        if (get(SCREENSAVER_SHOW_DATE)) {
-            metaData.add(MetaDataSliderItem(MetaDataType.DATE, AlignOption.RIGHT))
-        }
-
-        return metaData
-    }
-
-    fun saveMetaData(align: AlignOption, metaDataScreen: MetaDataScreen, metaData: List<MetaDataItem>) {
-        sharedPreference.edit().putString(createKey(metaDataScreen, align), MetaDataConverter.metaDataListToJson(metaData)).apply()
-    }
-
-    private fun createKey(metaDataScreen: MetaDataScreen, align: AlignOption) = "meta_data_${metaDataScreen}_${align}"
-
-    fun getMetaData(align: AlignOption, metaDataScreen: MetaDataScreen): List<MetaDataItem> {
-        return MetaDataConverter.metaDataListFromJson(sharedPreference.getString(createKey(metaDataScreen, align), "[]")!!)
-    }
-
-    fun getAllMetaData(metaDataScreen: MetaDataScreen): List<MetaDataItem> {
-        return getMetaData(AlignOption.RIGHT, metaDataScreen) + getMetaData(AlignOption.LEFT, metaDataScreen)
-    }
-
-    fun hasMetaDataForScreen(metaDataScreen: MetaDataScreen, align: AlignOption): Boolean {
-        return sharedPreference.contains(createKey(metaDataScreen, align))
-    }
 
     /**
-     * Builds a fresh set of Immich slider plugins for one slider session.
-     * [MetadataViewPlugin] is shared across view + controller lists.
-     * [DateOverlayViewPlugin] optionally renders DATE at the top of the slider.
-     * [MediaRemoteControlsKeyEventPlugin] handles remote/D-pad seek and related keys.
+     * Builds a fresh set of base Immich slider plugins for one slider session.
+     * [OverlayViewPlugin] is shared across view + controller lists; [MediaRemoteControlsKeyEventPlugin]
+     * handles remote/D-pad seek and playback keys.
      */
+    @Suppress("UnusedParameter")
     fun createEnabledSliderPlugins(scope: CoroutineScope, favoriteService: FavoriteService): EnabledSliderPlugins {
-        val metadataPlugin = MetadataViewPlugin()
+        val overlayPlugin = OverlayViewPlugin()
         val remoteControlsPlugin = MediaRemoteControlsKeyEventPlugin()
         return EnabledSliderPlugins(
-            controllerPlugins = listOf(
-                FavoriteButtonControllerPlugin(favoriteService, scope),
-                ExternalPlayerButtonControllerPlugin(),
-                metadataPlugin
-            ),
-            viewPlugins = listOf(metadataPlugin, DateOverlayViewPlugin()),
-            keyEventPlugins = listOf(remoteControlsPlugin)
+            controllerPlugins = listOf(overlayPlugin),
+            viewPlugins = listOf(overlayPlugin),
+            keyEventPlugins = listOf(remoteControlsPlugin),
         )
     }
-
 }

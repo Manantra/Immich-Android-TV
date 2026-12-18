@@ -1,0 +1,3 @@
+<resources>
+    <string name="secure_storage_failed">Could not save your API key securely. Please try again.</string>
+</resources>

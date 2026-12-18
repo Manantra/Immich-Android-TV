@@ -1,5 +1,6 @@
 package nl.giejay.android.tv.immich.auth
 
+import nl.giejay.android.tv.immich.BuildConfig
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -23,19 +24,13 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import nl.giejay.android.tv.immich.ImmichApplication
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.api.AuthenticationClient
 import nl.giejay.android.tv.immich.api.service.DeviceConfigResponse
-import nl.giejay.android.tv.immich.api.service.ImmichAuthenticationService
 import nl.giejay.android.tv.immich.databinding.FragmentAuthByPhoneBinding
 import nl.giejay.android.tv.immich.shared.prefs.API_KEY
 import nl.giejay.android.tv.immich.shared.prefs.HOST_NAME
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
-import okhttp3.Interceptor
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import timber.log.Timber
 
 class AuthByPhoneFragment : Fragment() {
@@ -49,6 +44,7 @@ class AuthByPhoneFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         val binding = FragmentAuthByPhoneBinding.inflate(inflater, container, false)
+        if (BuildConfig.AMAZON_BUILD) return binding.root
         ioScope.launch {
             fetchDeviceCode { code ->
                 val context = context ?: return@fetchDeviceCode

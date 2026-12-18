@@ -1,0 +1,4 @@
+<resources>
+    <string name="login_immich_description">Войдите на сервер Immich с помощью адреса HTTPS и ключа API.</string>
+    <string name="server_url_hint">URL сервера (https://…)</string>
+</resources>

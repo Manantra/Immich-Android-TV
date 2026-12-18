@@ -1,0 +1,4 @@
+<resources>
+    <string name="amazon_sign_out_confirmation">要从此设备移除保存的 Immich 服务器地址和 API 密钥吗？服务器和照片不会受到影响。</string>
+    <string name="amazon_sign_out_failed">无法移除保存的凭据，请重试。</string>
+</resources>

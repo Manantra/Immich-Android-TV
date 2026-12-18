@@ -1,0 +1,4 @@
+<resources>
+    <string name="amazon_sign_out_confirmation">Supprimer de cet appareil l’adresse du serveur Immich et la clé API enregistrées ? Votre serveur et vos photos resteront inchangés.</string>
+    <string name="amazon_sign_out_failed">Impossible de supprimer les identifiants enregistrés. Veuillez réessayer.</string>
+</resources>

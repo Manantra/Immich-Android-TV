@@ -8,7 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.media3.datasource.DefaultHttpDataSource
+import nl.giejay.android.tv.immich.api.immichMediaDataSource
 import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +16,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.api.ApiClient
-import nl.giejay.android.tv.immich.shared.prefs.API_KEY
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
 import nl.giejay.mediaslider.view.MediaSliderFragment
@@ -24,18 +23,28 @@ import nl.giejay.mediaslider.view.MediaSliderView
 import timber.log.Timber
 
 /**
- * The screensaver has no interactive controls, so the preview must not have any either: BACK
- * leaves the preview and the volume keys reach the system, every other key is swallowed before
- * [nl.giejay.mediaslider.view.MediaSliderController] can act on it.
+ * Mirrors [ScreenSaverService] key handling inside the preview: volume keys reach the system,
+ * OK / Enter exits when the controls bar is hidden, and Up / Down (plus other media/navigation
+ * keys) flow into [MediaSliderView] so controls can be toggled and used in preview too.
  */
-internal class ScreenSaverPreviewSliderView(context: Context) : MediaSliderView(context) {
+internal class ScreenSaverPreviewSliderView(
+    context: Context,
+    private val onExit: () -> Unit,
+) : MediaSliderView(context) {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = when (event.keyCode) {
-        KeyEvent.KEYCODE_BACK,
         KeyEvent.KEYCODE_VOLUME_UP,
         KeyEvent.KEYCODE_VOLUME_DOWN,
         KeyEvent.KEYCODE_VOLUME_MUTE -> false // let it bubble up to the activity / system
 
-        else -> true // consumed here, never reaches the slider controller or the pager
+        KeyEvent.KEYCODE_DPAD_CENTER,
+        KeyEvent.KEYCODE_ENTER -> if (!isControllerVisible()) {
+            if (event.action == KeyEvent.ACTION_DOWN) onExit()
+            true
+        } else {
+            super.dispatchKeyEvent(event)
+        }
+
+        else -> super.dispatchKeyEvent(event)
     }
 }
 
@@ -49,13 +58,24 @@ internal class ScreenSaverPreviewSliderView(context: Context) : MediaSliderView(
 class ScreenSaverPreviewFragment : MediaSliderFragment(), ScreenSaverAssetLoader.Host {
     private var ioScope = CoroutineScope(Job() + Dispatchers.IO)
     private var sliderView: ScreenSaverPreviewSliderView? = null
+    private val session: DreamSessionBinding = DreamSessionBinding {
+        ioScope.cancel()
+        val slider = sliderView
+        sliderView = null
+        try {
+            slider?.onDestroy()
+        } finally {
+            slider?.visibility = View.GONE
+            exitScreenSaver()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        return ScreenSaverPreviewSliderView(requireContext()).also {
+        return ScreenSaverPreviewSliderView(requireContext(), onExit = ::exitScreenSaver).also {
             // The dream keeps the screen alive by itself. Without this the TV dims mid preview,
             // or the idle timeout starts the real screensaver on top of it.
             it.keepScreenOn = true
@@ -74,10 +94,11 @@ class ScreenSaverPreviewFragment : MediaSliderFragment(), ScreenSaverAssetLoader
             return
         }
 
+        ioScope.cancel()
         ioScope = CoroutineScope(Job() + Dispatchers.IO)
+        if (!session.start()) return
         sliderView?.setDefaultExoFactory(
-            DefaultHttpDataSource.Factory()
-                .setDefaultRequestProperties(mapOf("x-api-key" to PreferenceManager.get(API_KEY)))
+            immichMediaDataSource()
         )
         ScreenSaverAssetLoader(
             ioScope,
@@ -89,6 +110,8 @@ class ScreenSaverPreviewFragment : MediaSliderFragment(), ScreenSaverAssetLoader
     override fun onPause() {
         // super tears the player down and never rebuilds it, so leave rather than come back to a
         // dead preview.
+        session.stop()
+        ioScope.cancel()
         super.onPause()
         if (isAdded) {
             findNavController().popBackStack()
@@ -96,6 +119,7 @@ class ScreenSaverPreviewFragment : MediaSliderFragment(), ScreenSaverAssetLoader
     }
 
     override fun onDestroyView() {
+        session.stop()
         ioScope.cancel()
         sliderView = null
         super.onDestroyView()
@@ -122,6 +146,7 @@ class ScreenSaverPreviewFragment : MediaSliderFragment(), ScreenSaverAssetLoader
 
     override fun onScreenSaverConfigurationReady(configuration: MediaSliderConfiguration) {
         // null once the view is gone: the user left while the assets were still loading
+        if (!session.allow()) return
         val slider = sliderView ?: return
         slider.loadMediaSliderView(configuration)
         slider.toggleSlideshow(false)

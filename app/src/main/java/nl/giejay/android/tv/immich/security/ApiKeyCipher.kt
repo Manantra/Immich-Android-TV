@@ -3,6 +3,7 @@ package nl.giejay.android.tv.immich.security
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import nl.giejay.android.tv.immich.BuildConfig
 import timber.log.Timber
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -26,28 +27,33 @@ private const val PLAINTEXT_FALLBACK_PREFIX = "plain:"
  */
 object ApiKeyCipher {
 
-    // Never throws: falls back to a tagged plaintext form on a broken keystore instead of
-    // crashing app startup. Self-heals - retried on every subsequent save.
-    fun encrypt(plaintext: String): String {
+    // Amazon fails closed; only the upstream Google distribution permits legacy fallback.
+    fun encrypt(plaintext: String, allowPlaintext: Boolean = !BuildConfig.AMAZON_BUILD): String {
         if (plaintext.isEmpty()) return ""
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, getOrCreateKey()) }
             val ciphertext = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
             VERSION_PREFIX + Base64.encodeToString(cipher.iv + ciphertext, Base64.NO_WRAP)
         } catch (e: Exception) {
-            Timber.e(e, "Could not encrypt API key, falling back to unencrypted storage for now")
-            PLAINTEXT_FALLBACK_PREFIX + plaintext
+            if (allowPlaintext) {
+                Timber.e(e, "Could not encrypt API key, falling back to unencrypted storage for now")
+                PLAINTEXT_FALLBACK_PREFIX + plaintext
+            } else {
+                Timber.w("Could not encrypt API key")
+                ""
+            }
         }
     }
 
     // Never throws: an unrecognized/corrupt value degrades to "" (logged out). A value from
     // before encryption existed has no prefix at all, so it's returned as-is for the caller to
     // re-save (migrate).
-    fun decryptOrAdoptLegacy(stored: String): String {
+    fun decryptOrAdoptLegacy(stored: String, allowPlaintext: Boolean = !BuildConfig.AMAZON_BUILD): String {
         return when {
             stored.isEmpty() -> ""
-            stored.startsWith(PLAINTEXT_FALLBACK_PREFIX) -> stored.removePrefix(PLAINTEXT_FALLBACK_PREFIX)
             stored.startsWith(VERSION_PREFIX) -> decrypt(stored.removePrefix(VERSION_PREFIX))
+            !allowPlaintext -> ""
+            stored.startsWith(PLAINTEXT_FALLBACK_PREFIX) -> stored.removePrefix(PLAINTEXT_FALLBACK_PREFIX)
             else -> stored
         }
     }
@@ -58,7 +64,11 @@ object ApiKeyCipher {
     private fun decrypt(base64: String): String {
         // no key at all (keystore wiped/restored elsewhere) is an expected, silent logout -
         // not an error, and mustn't generate a fresh unusable key as a side effect of reading
-        val key = getExistingKey() ?: return ""
+        val key = try {
+            getExistingKey()
+        } catch (_: Exception) {
+            null
+        } ?: return ""
         val combined = try {
             Base64.decode(base64, Base64.NO_WRAP)
         } catch (e: IllegalArgumentException) {

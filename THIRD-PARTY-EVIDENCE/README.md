@@ -1,0 +1,1 @@
+Historical license declarations from 2026-12-15. Current release coordinates and union of release/debug binary hashes match. These tables are not complete license texts or legal clearance. Build toolchain and corresponding source gaps remain. Private draft only.

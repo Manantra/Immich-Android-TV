@@ -1,0 +1,4 @@
+<resources>
+    <string name="login_immich_description">使用 HTTPS 地址和 API 密钥登录你的 Immich 服务器。</string>
+    <string name="server_url_hint">服务器地址（https://…）</string>
+</resources>

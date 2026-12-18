@@ -1,0 +1,136 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.squareup.okhttp3",
+    "module": "okhttp",
+    "version": "4.12.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "7.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.6.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib-jdk8",
+          "version": {
+            "requires": "1.8.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "okhttp-4.12.1.jar",
+          "url": "okhttp-4.12.1.jar",
+          "size": 791976,
+          "sha512": "5ee0df2ed681b78281b2364581f9af3be84a1efc0bf625051ebfd8f4b01cf25c9c707078b6ebe473228d642ef60611a2143cc50bc60aadc48e7fb983e79cff56",
+          "sha256": "86706f20171c58167b4acca46a66a4039d6b7927543b5ed944b7311c3cb52de0",
+          "sha1": "b472ba9672d07789e86e94872ae5ce890ef1b68e",
+          "md5": "37b4b640dddeff4bab761129d1243624"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.6.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib-jdk8",
+          "version": {
+            "requires": "1.8.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "okhttp-4.12.1.jar",
+          "url": "okhttp-4.12.1.jar",
+          "size": 791976,
+          "sha512": "5ee0df2ed681b78281b2364581f9af3be84a1efc0bf625051ebfd8f4b01cf25c9c707078b6ebe473228d642ef60611a2143cc50bc60aadc48e7fb983e79cff56",
+          "sha256": "86706f20171c58167b4acca46a66a4039d6b7927543b5ed944b7311c3cb52de0",
+          "sha1": "b472ba9672d07789e86e94872ae5ce890ef1b68e",
+          "md5": "37b4b640dddeff4bab761129d1243624"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "okhttp-4.12.1-javadoc.jar",
+          "url": "okhttp-4.12.1-javadoc.jar",
+          "size": 261,
+          "sha512": "8f5600640a3d507115e5033910fb2d904e035e4dec937194d4353b422eeb73c37cfde1a8f569359ed740b252ee157b822c9ec5f72a0177bc8f06e5473975772d",
+          "sha256": "9b1b8919631a7fb54ce7c2dd130a49f2359c6d520c7782bff2e3afabc27f7e31",
+          "sha1": "1d45e2853937a233bb9e699fd794f1b7930d208f",
+          "md5": "62a407522f84d5c3b84f7f4841022f10"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "okhttp-4.12.1-sources.jar",
+          "url": "okhttp-4.12.1-sources.jar",
+          "size": 369554,
+          "sha512": "288d34a82f8b0cf575bf1abe60f7690cb19621d4df1dcfb570ed967136ab9df9eac976974b4c9de58b70154b43b312e7b42f60c8126b916ed407469a3ab8c0ab",
+          "sha256": "a8e32d0e60d5bcd63a8689beb1e8201d0b47b9663d5d65415e7e3a0258426437",
+          "sha1": "29738fb790e7dafc57b4c08721a6b95ec4072d2a",
+          "md5": "65eda7a20b56a1eeb337faaafd8f5bfe"
+        }
+      ]
+    }
+  ]
+}

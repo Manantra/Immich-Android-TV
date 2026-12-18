@@ -25,6 +25,7 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
     private val ACTION_DEMO = 1L
     private val ACTION_PHONE_SIGN_IN = 2L
     private val ACTION_CONTINUE = 3L
+    private val ACTION_LEGAL = 4L
     private var SELECTED_OPTION: Long = ACTION_SIGN_IN
 
     override fun onCreateGuidance(savedInstanceState: Bundle?): GuidanceStylist.Guidance {
@@ -32,7 +33,7 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
             requireContext().getDrawable(R.drawable.icon)!!
         return GuidanceStylist.Guidance(
             getString(R.string.app_name) + " (${BuildConfig.VERSION_NAME})",
-            getString(R.string.login_immich_description),
+            if (BuildConfig.AMAZON_BUILD) amazonSignInGuidance() else getString(R.string.login_immich_description),
             "",
             icon
         )
@@ -47,6 +48,13 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
             true,
             1
         )
+        if (BuildConfig.AMAZON_BUILD) {
+            if (BuildConfig.DEBUG) {
+                addCheckedAction(actions, ACTION_PHONE_SIGN_IN,
+                    "Phone pairing (offline preview)", "Local synthetic UI test only", false, 1)
+            }
+            return
+        }
         addCheckedAction(
             actions,
             ACTION_PHONE_SIGN_IN,
@@ -71,22 +79,27 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
     ) {
         super.onCreateButtonActions(actions, savedInstanceState)
         addAction(actions, ACTION_CONTINUE, getString(R.string.continue_text), "")
+        if (BuildConfig.AMAZON_BUILD) addAction(actions, ACTION_LEGAL, getString(R.string.amazon_legal_title), "")
     }
 
     override fun onGuidedActionClicked(action: GuidedAction) {
         super.onGuidedActionClicked(action)
+        if (BuildConfig.AMAZON_BUILD && action.id == ACTION_LEGAL) {
+            nl.giejay.android.tv.immich.legal.AmazonLegalDialog.show(requireActivity())
+            return
+        }
         Timber.i("Clicked ${action.title} on step 1 of authentication, option: ${SELECTED_OPTION}")
         if (action.id == ACTION_CONTINUE) {
             val hostName = requireContext().resources.getString(R.string.host_name)
             val navController = findNavController()
-            if (SELECTED_OPTION == ACTION_DEMO) {
+            if (!BuildConfig.AMAZON_BUILD && SELECTED_OPTION == ACTION_DEMO) {
                 PreferenceManager.save(SCREENSAVER_ALBUMS, emptySet())
                 PreferenceManager.save(SCREENSAVER_PEOPLE, emptySet())
                 PreferenceManager.save(API_KEY, requireContext().resources.getString(R.string.api_key))
                 PreferenceManager.save(HOST_NAME, hostName)
                 navController.navigate(AuthFragmentStep1Directions.actionGlobalHomeFragment(), NavOptions.Builder().setPopUpTo(R.id.authFragment, true).build())
             } else if (SELECTED_OPTION == ACTION_SIGN_IN) {
-                if (PreferenceManager.hostName == hostName) {
+                if (!BuildConfig.AMAZON_BUILD && PreferenceManager.hostName == hostName) {
                     // remove demo instance api key
                     PreferenceManager.removeApiSettings()
                 }
@@ -95,7 +108,11 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
                     //https://stackoverflow.com/questions/51060762/illegalargumentexception-navigation-destination-xxx-is-unknown-to-this-navcontr
                     navController.navigate(AuthFragmentStep1Directions.actionAuthToAuth2())
                 }
-            } else if (SELECTED_OPTION == ACTION_PHONE_SIGN_IN) {
+            } else if (BuildConfig.AMAZON_BUILD && BuildConfig.DEBUG && SELECTED_OPTION == ACTION_PHONE_SIGN_IN) {
+                if (navController.currentDestination?.id == R.id.authFragment) {
+                    navController.navigate(R.id.offlinePhonePreviewFragment)
+                }
+            } else if (!BuildConfig.AMAZON_BUILD && SELECTED_OPTION == ACTION_PHONE_SIGN_IN) {
                 findNavController().navigate(AuthFragmentStep1Directions.actionAuthToAuthByPhone())
             }
         } else {

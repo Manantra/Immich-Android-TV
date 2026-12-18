@@ -1,0 +1,6 @@
+<resources>
+    <!-- Amazon has no configured upstream demo or phone-auth service. -->
+    <string name="host_name" translatable="false">https://example.invalid</string>
+    <string name="api_key" translatable="false"></string>
+    <string name="authentication_url" translatable="false">https://example.invalid/</string>
+</resources>

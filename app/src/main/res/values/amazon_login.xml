@@ -1,0 +1,12 @@
+<resources>
+    <string name="amazon_login_checking">Checking connection and API key…</string>
+    <string name="amazon_login_unauthorized">The server rejected the API key. Check your key.</string>
+    <string name="amazon_login_forbidden">The API key is not allowed to read assets. Check its asset.read permission.</string>
+    <string name="amazon_login_tls">The HTTPS certificate could not be verified. Check your server certificate.</string>
+    <string name="amazon_login_network">Could not reach the server. Check the address and network connection.</string>
+    <string name="amazon_login_response">The server did not return a valid Immich response. Check the server address and version.</string>
+    <string name="amazon_login_server">The server is temporarily unavailable. Please try again.</string>
+    <string name="amazon_manual_sign_in">Enter your Immich HTTP or HTTPS server address and API key. The key must allow reading assets.</string>
+    <string name="amazon_reauth_required">For your security, sign in again using your server address and API key. Previously stored credentials cannot be reused. Your photos and videos on the server are unchanged.</string>
+    <string name="amazon_reauth_storage_failed">Previous credentials could not be removed from local storage. They will not be used. Sign in again; if storage fails, check available device storage.</string>
+</resources>

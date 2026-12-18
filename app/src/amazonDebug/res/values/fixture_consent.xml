@@ -1,0 +1,5 @@
+<resources>
+<string name="fixture_consent_server">Authenticated test server</string>
+<string name="fixture_consent_pending">HPKE fixture verified. Compare the server and code on your phone.</string>
+<string name="fixture_consent_confirm">Confirm test server and code</string>
+</resources>

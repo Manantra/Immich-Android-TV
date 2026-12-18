@@ -1,0 +1,12 @@
+<resources>
+    <string name="amazon_login_checking">Проверка соединения и ключа API…</string>
+    <string name="amazon_login_unauthorized">Сервер отклонил ключ API. Проверьте ключ.</string>
+    <string name="amazon_login_forbidden">Ключ API не разрешает чтение медиа. Проверьте разрешение asset.read.</string>
+    <string name="amazon_login_tls">Не удалось проверить сертификат HTTPS. Проверьте сертификат сервера.</string>
+    <string name="amazon_login_network">Не удалось подключиться к серверу. Проверьте адрес и сеть.</string>
+    <string name="amazon_login_response">Сервер не вернул корректный ответ Immich. Проверьте адрес и версию.</string>
+    <string name="amazon_login_server">Сервер временно недоступен. Повторите попытку.</string>
+    <string name="amazon_manual_sign_in">Введите HTTPS-адрес сервера Immich и ключ API с разрешением на чтение медиафайлов.</string>
+    <string name="amazon_reauth_required">Для безопасности войдите снова с адресом сервера и ключом API. Прежние данные входа нельзя использовать повторно. Ваши фотографии и видео на сервере не изменятся.</string>
+    <string name="amazon_reauth_storage_failed">Не удалось удалить прежние данные входа из локального хранилища. Они не будут использоваться. Войдите снова; при ошибке сохранения проверьте свободное место.</string>
+</resources>

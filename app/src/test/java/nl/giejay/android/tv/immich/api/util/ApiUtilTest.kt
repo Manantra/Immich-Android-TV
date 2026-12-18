@@ -1,6 +1,7 @@
 package nl.giejay.android.tv.immich.api.util
 
 import kotlinx.coroutines.runBlocking
+import nl.giejay.android.tv.immich.BuildConfig
 import okhttp3.Headers.Companion.headersOf
 import okhttp3.ResponseBody
 import org.junit.Assert.assertEquals
@@ -28,10 +29,13 @@ class ApiUtilTest {
 
         assertTrue(result.isLeft())
         assertEquals(
-            "API key is missing the permission \"all\". Please adapt your permissions in the Immich web interface.",
+            if (BuildConfig.AMAZON_BUILD) amazonApiFailure(403) else "API key is missing the permission \"all\". Please adapt your permissions in the Immich web interface.",
             (result as arrow.core.Either.Left).value
         )
-        verify(mockBody, times(1)).string()
+        if (BuildConfig.AMAZON_BUILD) {
+            verify(mockBody, times(0)).string()
+            verify(mockBody, times(1)).close()
+        } else verify(mockBody, times(1)).string()
     }
 
     @Test
@@ -48,9 +52,12 @@ class ApiUtilTest {
 
         assertTrue(result.isLeft())
         assertEquals(
-            "Invalid status (403) returned by Immich Server: some other error body",
+            if (BuildConfig.AMAZON_BUILD) amazonApiFailure(403) else "Invalid status (403) returned by Immich Server: some other error body",
             (result as arrow.core.Either.Left).value
         )
-        verify(mockBody, times(1)).string()
+        if (BuildConfig.AMAZON_BUILD) {
+            verify(mockBody, times(0)).string()
+            verify(mockBody, times(1)).close()
+        } else verify(mockBody, times(1)).string()
     }
 }

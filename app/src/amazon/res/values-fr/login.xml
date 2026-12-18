@@ -1,0 +1,4 @@
+<resources>
+    <string name="login_immich_description">Connectez-vous à votre serveur Immich avec une adresse HTTPS et une clé API.</string>
+    <string name="server_url_hint">URL du serveur (https://…)</string>
+</resources>

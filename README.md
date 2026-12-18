@@ -70,11 +70,11 @@ When setting up your API key in Immich, make sure to grant the following permiss
 
 ## Screenshots
 
-|                                                                                    |                                                                      |                                                                                    |
-|:----------------------------------------------------------------------------------:|:--------------------------------------------------------------------:|:----------------------------------------------------------------------------------:|
-|        ![Alt text](/screenshots/homescreen-1.png?raw=true "Album overview")        |      ![Alt text](/screenshots/photos.png?raw=true "All photos")      |      ![Alt text](/screenshots/sorting-options.png?raw=true "Sorting options")      |
-|         ![Alt text](/screenshots/home-edit.png?raw=true "Edit homescreen")         | ![Alt text](/screenshots/settings-view.png?raw=true "View settings") | ![Alt text](/screenshots/settings-screensaver.png?raw=true "Screensaver settings") |
-| ![Alt text](/screenshots/screensaver-portrait.png?raw=true "Screensaver portrait") |        ![Alt text](/screenshots/people.png?raw=true "People")        |             ![Alt text](/screenshots/seasonl.png?raw=true "Seasonal")              |
+|   |   |   |
+|:-:|:-:|:-:|
+| ![Bento home](/screenshots/play-store-tv/01-home.png?raw=true "Bento home") | ![Albums](/screenshots/play-store-tv/02-albums.png?raw=true "Albums") | ![Album details](/screenshots/play-store-tv/03-album-details.png?raw=true "Album details") |
+| ![Slideshow](/screenshots/play-store-tv/04-slideshow.png?raw=true "Slideshow") | ![Photo details](/screenshots/play-store-tv/05-photo-details.png?raw=true "Photo details") | ![Overlay editor](/screenshots/play-store-tv/overlay-editor.png?raw=true "Overlay editor") |
+| ![Photos](/screenshots/play-store-tv/06-photos.png?raw=true "Photos") | ![Folders](/screenshots/play-store-tv/07-folders.png?raw=true "Folders") | ![Settings](/screenshots/play-store-tv/08-settings.png?raw=true "Settings") |
 
 ## Build steps
 
@@ -84,6 +84,17 @@ When setting up your API key in Immich, make sure to grant the following permiss
 3. copy app/strings_other.xml.example to app/src/main/res/values/strings_other.xml and modify
    the address and API keys for your demo server.
 4. Build apk with `./gradlew assembleRelease`
+
+## Contributing & Pull Requests
+
+Contributions are very welcome! Before opening a PR, please read [AGENTS.md](AGENTS.md) for the codebase conventions and keep the following expectations in mind:
+
+- **AI-assisted coding is fine, vibe-coding is not.** I use AI myself to write code, so you are welcome to use it too — as long as you actually read, review, and understand every line you submit and can explain it during review.
+- **Run it locally first.** Build and run the app locally at least once (on an Android TV emulator or physical device) to verify your change works end-to-end.
+- **Tests are required for every feature and bug fix:**
+  - **Unit tests** (plain JVM JUnit tests and/or Robolectric tests) covering the new behavior or fix.
+  - **End-to-end tests** in [`e2e/`](e2e/README.md) covering the feature or fix.
+- **Everything must be green before opening the PR.** Run `./gradlew assembleDebug test detekt` and the `e2e/` suite locally, verify they pass, and add screenshots you made yourself (PNG) of every changed behaviour or bug fix to the PR description, uploaded to the `pr-screenshots` branch and linked by blob URL (see [AGENTS.md](AGENTS.md#pr-screenshots)).
 
 ## Support the project
 

@@ -1,0 +1,9 @@
+<resources>
+    <item type="id" name="amazon_legal_close"/>
+    <item type="id" name="amazon_legal_gpl_button"/>
+    <item type="id" name="amazon_legal_apache_button"/>
+    <item type="id" name="amazon_legal_third_party_button"/>
+    <item type="id" name="amazon_legal_information_button"/>
+    <item type="id" name="amazon_legal_body"/>
+    <item type="id" name="amazon_legal_scroll"/>
+</resources>

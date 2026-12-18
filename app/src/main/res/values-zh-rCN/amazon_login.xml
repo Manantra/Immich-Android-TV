@@ -1,0 +1,12 @@
+<resources>
+    <string name="amazon_login_checking">正在检查连接和 API 密钥…</string>
+    <string name="amazon_login_unauthorized">服务器拒绝了 API 密钥。请检查密钥。</string>
+    <string name="amazon_login_forbidden">API 密钥没有读取媒体的权限。请检查 asset.read 权限。</string>
+    <string name="amazon_login_tls">无法验证 HTTPS 证书。请检查服务器证书。</string>
+    <string name="amazon_login_network">无法连接到服务器。请检查地址和网络连接。</string>
+    <string name="amazon_login_response">服务器未返回有效的 Immich 响应。请检查地址和版本。</string>
+    <string name="amazon_login_server">服务器暂时不可用。请重试。</string>
+    <string name="amazon_manual_sign_in">请输入 Immich 服务器的 HTTPS 地址和具有媒体读取权限的 API 密钥。</string>
+    <string name="amazon_reauth_required">为保障安全，请使用服务器地址和 API 密钥重新登录。之前保存的凭据无法继续使用。服务器上的照片和视频不会改变。</string>
+    <string name="amazon_reauth_storage_failed">无法从本地存储删除旧凭据，这些凭据不会被使用。请重新登录；如果保存失败，请检查设备剩余空间。</string>
+</resources>

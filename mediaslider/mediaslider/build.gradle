@@ -2,9 +2,20 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 apply plugin: 'com.android.library'
 apply plugin: 'com.google.devtools.ksp'
+apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
+
+// Match the app distribution without bringing optional FFmpeg into Amazon APKs.
+def distribution = providers.gradleProperty("distribution").orElse("google").get()
+if (!(distribution in ["google", "amazon"])) {
+    throw new GradleException("Unknown distribution: " + distribution)
+}
 
 android {
     compileSdk 37
+
+    sourceSets.named("main") {
+        kotlin.directories.add("src/" + distribution + "/kotlin")
+    }
 
     defaultConfig {
         minSdkVersion 24
@@ -54,7 +65,13 @@ dependencies {
     implementation libs.androidx.media3.exoplayer
     implementation libs.androidx.media3.exoplayer.dash
     implementation libs.androidx.media3.ui
+    // Directly used by MediaSlider; fixed Android release for GHSA-xxph-c9ww-hj94.
+    implementation libs.guava
     implementation libs.androidx.constraintlayout
-    implementation libs.gson
-    implementation libs.nextlib.media3ext
+    implementation libs.kotlinx.serialization.json
+    testImplementation libs.truth
+    testImplementation libs.kotlinx.coroutines.test
+    if (distribution == "google") {
+        implementation libs.nextlib.media3ext
+    }
 }

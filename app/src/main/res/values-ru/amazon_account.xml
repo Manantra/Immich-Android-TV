@@ -1,0 +1,4 @@
+<resources>
+    <string name="amazon_sign_out_confirmation">Удалить сохранённые адрес сервера Immich и ключ API с этого устройства? Сервер и фотографии не изменятся.</string>
+    <string name="amazon_sign_out_failed">Не удалось удалить сохранённые данные. Повторите попытку.</string>
+</resources>

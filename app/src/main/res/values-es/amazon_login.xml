@@ -1,0 +1,12 @@
+<resources>
+    <string name="amazon_login_checking">Comprobando la conexión y la clave API…</string>
+    <string name="amazon_login_unauthorized">El servidor rechazó la clave API. Comprueba tu clave.</string>
+    <string name="amazon_login_forbidden">La clave API no permite leer recursos. Comprueba el permiso asset.read.</string>
+    <string name="amazon_login_tls">No se pudo verificar el certificado HTTPS. Comprueba el certificado del servidor.</string>
+    <string name="amazon_login_network">No se pudo conectar al servidor. Comprueba la dirección y la red.</string>
+    <string name="amazon_login_response">El servidor no devolvió una respuesta válida de Immich. Comprueba la dirección y la versión.</string>
+    <string name="amazon_login_server">El servidor no está disponible temporalmente. Inténtalo de nuevo.</string>
+    <string name="amazon_manual_sign_in">Introduce la dirección HTTPS de tu servidor Immich y tu clave API con permiso de lectura de recursos.</string>
+    <string name="amazon_reauth_required">Por seguridad, vuelve a iniciar sesión con la dirección del servidor y tu clave API. No se pueden reutilizar las credenciales anteriores. Tus fotos y vídeos del servidor no cambian.</string>
+    <string name="amazon_reauth_storage_failed">No se pudieron eliminar las credenciales anteriores del almacenamiento local. No se utilizarán. Vuelve a iniciar sesión; si falla el guardado, comprueba el espacio disponible.</string>
+</resources>

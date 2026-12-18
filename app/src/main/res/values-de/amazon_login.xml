@@ -1,0 +1,12 @@
+<resources>
+    <string name="amazon_login_checking">Verbindung und API-Schlüssel werden geprüft…</string>
+    <string name="amazon_login_unauthorized">Der Server hat den API-Schlüssel abgelehnt. Prüfe deinen Schlüssel.</string>
+    <string name="amazon_login_forbidden">Der API-Schlüssel darf keine Mediendaten lesen. Prüfe die Berechtigung asset.read.</string>
+    <string name="amazon_login_tls">Das HTTPS-Zertifikat konnte nicht geprüft werden. Prüfe dein Serverzertifikat.</string>
+    <string name="amazon_login_network">Der Server ist nicht erreichbar. Prüfe die Adresse und Netzwerkverbindung.</string>
+    <string name="amazon_login_response">Der Server hat keine gültige Immich-Antwort geliefert. Prüfe Adresse und Version.</string>
+    <string name="amazon_login_server">Der Server ist vorübergehend nicht verfügbar. Versuche es erneut.</string>
+    <string name="amazon_manual_sign_in">Gib die Adresse (HTTP oder HTTPS) deines Immich-Servers und deinen API-Schlüssel ein. Der Schlüssel muss Medien lesen dürfen.</string>
+    <string name="amazon_reauth_required">Melde dich aus Sicherheitsgründen erneut mit Serveradresse und API-Schlüssel an. Bisher gespeicherte Zugangsdaten können nicht weiterverwendet werden. Deine Fotos und Videos auf dem Server bleiben unverändert.</string>
+    <string name="amazon_reauth_storage_failed">Bisherige Zugangsdaten konnten nicht aus dem lokalen Speicher entfernt werden. Sie werden nicht verwendet. Melde dich erneut an. Falls das Speichern fehlschlägt, prüfe den freien Gerätespeicher.</string>
+</resources>

@@ -1,6 +1,7 @@
 plugins {
     alias libs.plugins.android.application apply false
     alias libs.plugins.android.library apply false
+    alias libs.plugins.compose.compiler apply false
     alias libs.plugins.kotlin.android apply false
     alias libs.plugins.navigation.safeargs.kotlin apply false
     alias libs.plugins.diffplug.spotless apply false
@@ -8,10 +9,53 @@ plugins {
     alias libs.plugins.google.devtools.ksp apply false
     alias libs.plugins.google.firebase.crashlytics apply false
     alias libs.plugins.google.gms.google.services apply false
+    alias libs.plugins.hilt.android apply false
+    alias libs.plugins.kotlin.serialization apply false
+    alias libs.plugins.roborazzi apply false
 }
 
 allprojects {
     repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "VerifiedOkHttpPatch"
+                    url = rootProject.uri("verified-okhttp-repo")
+                }
+            }
+            filter {
+                includeVersion("com.squareup.okhttp3", "okhttp", "4.12.1")
+                includeVersion("com.squareup.okhttp3", "mockwebserver", "4.12.1")
+            }
+        }
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "VerifiedComposeMapping"
+                    url = rootProject.uri("verified-compose-mapping-repo")
+                    metadataSources { mavenPom() }
+                }
+            }
+            filter {
+                includeVersion("org.jetbrains.kotlin", "compose-group-mapping", "2.4.0")
+                includeVersion("org.jetbrains.kotlin", "kotlin-stdlib", "2.2.21")
+                includeVersion("org.ow2.asm", "asm-tree", "9.9.1")
+                includeVersion("org.ow2.asm", "asm", "9.9.1")
+                includeVersion("org.ow2", "ow2", "1.5.1")
+                includeVersion("org.jetbrains", "annotations", "13.0")
+            }
+        }
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "VerifiedGoogleLint"
+                    url = rootProject.uri("verified-google-lint-repo")
+                }
+            }
+            filter {
+                includeVersion("androidx.compose.material", "material-icons-core-desktop", "1.7.8")
+            }
+        }
         google()
         mavenCentral()
         maven { url 'https://jitpack.io' }

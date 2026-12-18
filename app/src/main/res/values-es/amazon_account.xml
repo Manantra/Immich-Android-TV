@@ -1,0 +1,4 @@
+<resources>
+    <string name="amazon_sign_out_confirmation">¿Eliminar la dirección del servidor Immich y la clave API guardadas en este dispositivo? Tu servidor y tus fotos no cambiarán.</string>
+    <string name="amazon_sign_out_failed">No se pudieron eliminar las credenciales guardadas. Inténtalo de nuevo.</string>
+</resources>

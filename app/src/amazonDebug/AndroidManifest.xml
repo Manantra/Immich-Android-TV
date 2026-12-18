@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Isolated Android debug fixture only; never restore release permission here. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="replace" />
+</manifest>

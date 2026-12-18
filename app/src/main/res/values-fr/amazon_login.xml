@@ -1,0 +1,12 @@
+<resources>
+    <string name="amazon_login_checking">Vérification de la connexion et de la clé API…</string>
+    <string name="amazon_login_unauthorized">Le serveur a refusé la clé API. Vérifiez votre clé.</string>
+    <string name="amazon_login_forbidden">La clé API ne permet pas de lire les médias. Vérifiez la permission asset.read.</string>
+    <string name="amazon_login_tls">Impossible de vérifier le certificat HTTPS. Vérifiez le certificat du serveur.</string>
+    <string name="amazon_login_network">Impossible de joindre le serveur. Vérifiez son adresse et la connexion réseau.</string>
+    <string name="amazon_login_response">Le serveur ne fournit pas de réponse Immich valide. Vérifiez son adresse et sa version.</string>
+    <string name="amazon_login_server">Le serveur est temporairement indisponible. Réessayez.</string>
+    <string name="amazon_manual_sign_in">Saisis l’adresse HTTPS de ton serveur Immich et ta clé API avec accès en lecture aux médias.</string>
+    <string name="amazon_reauth_required">Pour ta sécurité, reconnecte-toi avec l’adresse du serveur et ta clé API. Les anciens identifiants ne peuvent pas être réutilisés. Tes photos et vidéos sur le serveur restent inchangées.</string>
+    <string name="amazon_reauth_storage_failed">Les anciens identifiants n’ont pas pu être supprimés du stockage local. Ils ne seront pas utilisés. Reconnecte-toi ; si l’enregistrement échoue, vérifie l’espace disponible.</string>
+</resources>

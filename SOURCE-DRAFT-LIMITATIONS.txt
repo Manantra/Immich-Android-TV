@@ -1,0 +1,1 @@
+Private draft; V6 release rebuild byte-identical and 626 tests passed with historical relay fixture. V7 bundles that fixture and a runner; fresh V7 validation pending. Dependency companion separate. Full license and distribution clearance pending.

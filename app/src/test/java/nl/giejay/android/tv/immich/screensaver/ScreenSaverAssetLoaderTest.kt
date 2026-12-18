@@ -187,7 +187,8 @@ class ScreenSaverAssetLoaderTest {
                     page = any(),
                     pageCount = any(),
                     contentType = any(),
-                    isFavorite = any()
+                    isFavorite = any(),
+                    monthsBack = any(),
                 )
             ).thenReturn(Either.Right(AssetResponse(listOf(asset("recent-asset")), true)))
         }
@@ -204,7 +205,9 @@ class ScreenSaverAssetLoaderTest {
                     page = any(),
                     pageCount = any(),
                     contentType = any(),
-                    isFavorite = any()
+                    isFavorite = any(),
+                    yearsBack = any(),
+                    periodDays = any(),
                 )
             ).thenReturn(Either.Right(AssetResponse(listOf(asset("similar-asset")), true)))
         }
@@ -311,13 +314,13 @@ class ScreenSaverAssetLoaderTest {
         }
     }
 
-    private fun <T> setPreference(pref: Pref<T, *, *>, value: T) {
+    private fun <T, P> setPreference(pref: Pref<T, *, P>, value: T) {
         @Suppress("UNCHECKED_CAST")
         val liveContext = PreferenceManager.javaClass.getDeclaredField("liveContext").apply {
             isAccessible = true
         }.get(PreferenceManager) as MutableMap<String, Any?>
         liveContext[pref.key()] = value
-        preferenceValues[pref.key()] = value
+        preferenceValues[pref.key()] = pref.toPrefValue(value)
     }
 
     private fun asset(id: String) = Asset(
