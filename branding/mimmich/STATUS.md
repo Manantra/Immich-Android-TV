@@ -17,8 +17,8 @@
 - Signed APK SHA-256: 60a07fb0d21cffff28a5bf855410b2791f5a4e043f8eeb1c00a7514073bf191b
 
 ## Outstanding gates
-- Practical emulator smoke test deferred: macOS swap above 32 GB, no attached ADB devices. No hardware test claimed.
+- Practical emulator smoke test passed: isolated Android TV API 33 install of production 8.0.1, update to 8.0.2, launch and D-pad events, no fatal crash. No physical hardware test claimed.
 - Review all rendered UI, store screenshots and public support/privacy/source pages; check Amazon store metadata and trademark acceptability. Old legal draft statements require verification/update before release.
-- Resolve outstanding GPLv3 distribution questions and publish corresponding source for the actual final binary before public distribution.
-- No remote push, portal edit, upload or Amazon resubmission. The original source branch and dirty development worktree remain untouched.
+- Exact tested source revision ff4fdf2 published in the public repository. Resolve outstanding GPLv3 distribution questions and verify complete corresponding-source mechanism before public distribution.
+- Amazon draft now has the 8.0.2 APK, Mimmich title, three verified new icons and new background. No Amazon resubmission or public app distribution. The original source branch and dirty development worktree remain untouched.
 - Generated local test credentials and APK artifacts must not enter the source commit.
