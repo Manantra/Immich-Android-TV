@@ -1,0 +1,7 @@
+23fbb5151f91614c0eb45b7cd026569497f6040366f74341fa62534e4a37c507  app/src/amazon/res/drawable/icon.png
+e3e8e55cf2ec120b09400d1e6f7bd127b264f195c25a33a2055121d0c20d65e0  app/src/amazon/res/drawable/icon_600px.png
+cff4a2cbdbe78b275829dc587bc4107d12f8dbaac94d0de6b5f3ea19940e9120  app/src/amazon/res/drawable/icon_view.png
+02833f5a4f360ca486f82a840db19ef7f5ab0f9a17d3e5b4d6379411c3eb4706  app/src/amazon/res/mipmap-xhdpi/icon_banner.png
+91784c9767aa314b19abf3650685678ce5b6c24f79f74272d0b25d841a1533b7  app/src/amazon/res/mipmap-xhdpi/icon_banner_v2.jpg
+3e97296652f38d9bed5983bc404e6824d60b6fc2e28d5d3bea85cdda25ab80b4  branding/mimmich/Mimmich-Logo.png
+1efec299913292129fb38849b4a73d1988e9215240cce9e39d19daba8c85b99f  branding/mimmich/Mimmich-Fire-TV-1280x720.png

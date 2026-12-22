@@ -84,6 +84,8 @@ android {
             amazon {
                 dimension "store"
                 applicationId "io.github.manantra.immichtv"
+                versionCode 157
+                versionName "8.0.2"
                 buildConfigField 'boolean', 'AMAZON_BUILD', 'true'
             }
         }
@@ -154,7 +156,7 @@ roborazzi {
 androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.forEach { output ->
-            output.outputFileName.set("ImmichTV-${output.versionName.get()}.apk")
+            output.outputFileName.set("${amazonBuild ? 'Mimmich' : 'ImmichTV'}-${output.versionName.get()}.apk")
         }
     }
 }

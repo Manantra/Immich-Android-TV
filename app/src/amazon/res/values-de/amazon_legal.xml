@@ -1,0 +1,9 @@
+<resources>
+    <string name="amazon_legal_title">Über die App &amp; Rechtliches</string>
+    <string name="amazon_legal_gpl">GNU GPL Version 3</string>
+    <string name="amazon_legal_apache">Apache-Lizenz 2.0</string>
+    <string name="amazon_legal_third_party">Drittanbieter-Lizenzen</string>
+    <string name="amazon_legal_information">App, Datenschutz &amp; Support</string>
+    <string name="amazon_legal_close">Schließen</string>
+    <string name="amazon_legal_info_text">Mimmich, Version 8.0.2. Unabhängiger Open-Source-Client auf Basis von Immich-Android-TV und MediaSliderView. Keine offizielle Immich- oder Amazon-App. Dieser lokale Kandidat ist noch nicht zur Verteilung freigegeben.\n\nDie App verbindet sich mit deinem angegebenen Immich-Server. Der API-Schlüssel wird lokal verschlüsselt gespeichert. Die Abmeldung entfernt lokale Zugangsdaten, nicht dein Serverkonto oder deine Medien. Widerrufe den API-Schlüssel bei Bedarf auf deinem Server. Es wird kein Konto beim Herausgeber erstellt. Die öffentliche Quellcodebereitstellung und endgültigen Datenschutz-/Supportinformationen stehen noch aus. Supportkontakt: support@animizio.de.</string>
+</resources>
